@@ -130,7 +130,7 @@ export const SensorsPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-white p-4 rounded-2xl ">
         <div className="w-full sm:flex-1 min-w-0">
           <DeviceSelector
             devices={devices}
