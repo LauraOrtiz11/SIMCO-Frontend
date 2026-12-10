@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type {
+  SensorTypeOption,
   SensorListItem,
   CreateSensorPayload,
   UpdateSensorPayload,
@@ -8,23 +9,21 @@ import type {
 interface SensorFormModalProps {
   isOpen: boolean;
   selectedDeviceId: string;
+  sensorTypes: SensorTypeOption[];
+  loadingTypes?: boolean;
   sensor?: SensorListItem | null;
   isSubmitting: boolean;
   onClose: () => void;
-  onSubmit: (formData: any) => Promise<void> | void;
+  onSubmit: (
+    formData: CreateSensorPayload | UpdateSensorPayload,
+  ) => Promise<void> | void;
 }
-
-// Tipos de sensores biológicos estándar
-const SENSOR_TYPES = [
-  { id: 1, name: 'Temperatura Interna (°C)' },
-  { id: 2, name: 'Temperatura Ambiente (°C)' },
-  { id: 3, name: 'Humedad Relativa (%)' },
-  { id: 4, name: 'pH (Potencial Hidrógeno)' },
-];
 
 export const SensorFormModal = ({
   isOpen,
   selectedDeviceId,
+  sensorTypes,
+  loadingTypes = false,
   sensor,
   isSubmitting,
   onClose,
@@ -33,7 +32,7 @@ export const SensorFormModal = ({
   const isEditing = Boolean(sensor);
 
   const [code, setCode] = useState('');
-  const [sensorTypeId, setSensorTypeId] = useState<number>(1);
+  const [sensorTypeId, setSensorTypeId] = useState<number | ''>('');
   const [location, setLocation] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -42,32 +41,38 @@ export const SensorFormModal = ({
       setError(null);
       if (sensor) {
         setCode(sensor.code || '');
-        setSensorTypeId(sensor.id_sensor_type || 1);
-        setLocation(sensor.location || '');
+        setSensorTypeId(sensor.id_sensor_type);
+        setLocation(sensor.location ?? '');
       } else {
         setCode('');
-        setSensorTypeId(1);
+        setSensorTypeId(sensorTypes[0]?.id_sensor_type ?? '');
         setLocation('');
       }
     }
-  }, [isOpen, sensor]);
+  }, [isOpen, sensor, sensorTypes]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!isEditing && !code.trim()) {
-      setError('El código del sensor es obligatorio');
-      return;
+    if (!isEditing) {
+      if (!code.trim()) {
+        setError('El código del sensor es obligatorio.');
+        return;
+      }
+      if (!sensorTypeId) {
+        setError('Debes seleccionar un tipo de sensor válido.');
+        return;
+      }
     }
 
     try {
       setError(null);
 
-      if (isEditing) {
+      if (isEditing && sensor) {
         const payload: UpdateSensorPayload = {
-          location: location.trim() || undefined,
+          location: location.trim() ? location.trim() : null,
         };
         await onSubmit(payload);
       } else {
@@ -75,30 +80,30 @@ export const SensorFormModal = ({
           id_device: selectedDeviceId,
           id_sensor_type: Number(sensorTypeId),
           code: code.trim().toUpperCase(),
-          location: location.trim() || undefined,
+          location: location.trim() ? location.trim() : null,
         };
         await onSubmit(payload);
       }
       onClose();
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.detail ||
-          err?.message ||
-          'Error al guardar la configuración del sensor',
-      );
+    } catch (err: unknown) {
+      const apiMessage =
+        (err as { response?: { data?: { detail?: string } }; message?: string })
+          ?.response?.data?.detail ||
+        (err as { message?: string })?.message ||
+        'Error al guardar la configuración del sensor.';
+      setError(apiMessage);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col max-h-[90vh]">
-        {/* Encabezado */}
-        <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center shrink-0">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
+      <div className="w-full max-w-md overflow-hidden bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col max-h-[82dvh] sm:max-h-[90vh]">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-gray-100 flex justify-between items-start gap-3 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-800">
               {isEditing ? 'Editar Sensor' : 'Nuevo Sensor IoT'}
             </h2>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-0.5 text-xs text-gray-400">
               {isEditing
                 ? 'Modifica la ubicación o parámetros del sensor'
                 : 'Asocia un nuevo sensor físico al dispositivo seleccionado'}
@@ -106,24 +111,27 @@ export const SensorFormModal = ({
           </div>
           <button
             type="button"
+            aria-label="Cerrar modal"
             onClick={onClose}
             disabled={isSubmitting}
-            className="text-gray-400 hover:text-gray-600 text-2xl disabled:opacity-50 cursor-pointer leading-none"
+            className="text-gray-400 hover:text-gray-600 text-2xl disabled:opacity-50 cursor-pointer leading-none shrink-0"
           >
             &times;
           </button>
         </div>
 
-        {/* Formulario */}
-        <div className="overflow-y-auto p-6">
+        <div className="overflow-y-auto p-4 sm:p-6">
           {error && (
-            <div className="mb-4 bg-red-50 border border-red-200 text-red-600 text-xs px-4 py-2.5 rounded-xl">
+            <div className="mb-3.5 bg-red-50 border border-red-200 text-red-600 text-xs px-3.5 py-2.5 rounded-xl">
               {error}
             </div>
           )}
 
-          <form id="sensor-form" onSubmit={handleSubmit} className="space-y-4">
-            {/* Código del Sensor */}
+          <form
+            id="sensor-form"
+            onSubmit={handleSubmit}
+            className="space-y-3.5 sm:space-y-4"
+          >
             <div>
               <label className="block mb-1 text-xs font-semibold text-gray-600 uppercase">
                 Código / Identificador *
@@ -139,26 +147,35 @@ export const SensorFormModal = ({
               />
             </div>
 
-            {/* Tipo de Sensor */}
             <div>
               <label className="block mb-1 text-xs font-semibold text-gray-600 uppercase">
                 Tipo de Lectura / Métrica *
               </label>
               <select
-                disabled={isSubmitting || isEditing}
+                disabled={isSubmitting || isEditing || loadingTypes}
                 value={sensorTypeId}
-                onChange={(e) => setSensorTypeId(Number(e.target.value))}
+                onChange={(e) =>
+                  setSensorTypeId(e.target.value ? Number(e.target.value) : '')
+                }
                 className="w-full px-3.5 py-2.5 text-sm text-gray-800 border border-gray-200 rounded-xl outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100 disabled:bg-gray-100 disabled:cursor-not-allowed"
               >
-                {SENSOR_TYPES.map((type) => (
-                  <option key={type.id} value={type.id}>
-                    {type.name}
-                  </option>
-                ))}
+                {loadingTypes ? (
+                  <option value="">Cargando tipos...</option>
+                ) : sensorTypes.length === 0 ? (
+                  <option value="">No hay tipos disponibles</option>
+                ) : (
+                  sensorTypes.map((type) => (
+                    <option
+                      key={type.id_sensor_type}
+                      value={type.id_sensor_type}
+                    >
+                      {type.name} ({type.unit})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
-            {/* Ubicación Física */}
             <div>
               <label className="block mb-1 text-xs font-semibold text-gray-600 uppercase">
                 Ubicación Física en Nodo / Pila
@@ -175,13 +192,12 @@ export const SensorFormModal = ({
           </form>
         </div>
 
-        {/* Pie del Modal */}
-        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 shrink-0">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-gray-100 bg-gray-50 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 transition-all disabled:opacity-50 cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 transition-all disabled:opacity-50 cursor-pointer"
           >
             Cancelar
           </button>
@@ -189,8 +205,10 @@ export const SensorFormModal = ({
           <button
             type="submit"
             form="sensor-form"
-            disabled={isSubmitting}
-            className="inline-flex items-center justify-center min-w-28 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-md shadow-amber-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            disabled={
+              isSubmitting || (!isEditing && (loadingTypes || !sensorTypeId))
+            }
+            className="w-full sm:w-auto inline-flex items-center justify-center min-w-28 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-md shadow-amber-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isSubmitting ? (
               <>

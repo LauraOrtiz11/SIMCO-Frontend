@@ -1,7 +1,7 @@
 export interface DeviceBasic {
   id_device: string;
   code: string;
-  description?: string;
+  description?: string | null;
 }
 
 interface DeviceSelectorProps {
@@ -71,7 +71,6 @@ export const DeviceSelector = ({
           ))}
         </select>
 
-        {/* Flecha personalizada */}
         <div className="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-gray-400">
           <svg
             className="w-4 h-4"

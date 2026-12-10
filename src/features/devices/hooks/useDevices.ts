@@ -18,24 +18,32 @@ export const useDevices = (selectedGreenhouseId?: string) => {
   const [limit] = useState(3);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Cargar lista paginada
+  useEffect(() => {
+    setPage(1);
+  }, [selectedGreenhouseId]);
+
   const fetchDevices = useCallback(async () => {
     if (!selectedGreenhouseId) {
       setDevices([]);
       setTotal(0);
+      setError(null);
       return;
     }
+
     try {
       setLoading(true);
+      setError(null);
       const offset = (page - 1) * limit;
       const data = await getDevices(selectedGreenhouseId, limit, offset);
       setDevices(data.items || []);
       setTotal(data.total || 0);
-    } catch (error) {
-      console.error('Error cargando dispositivos:', error);
+    } catch (err) {
+      console.error('Error fetching devices:', err);
       setDevices([]);
       setTotal(0);
+      setError('No fue posible cargar los dispositivos IoT.');
     } finally {
       setLoading(false);
     }
@@ -45,7 +53,6 @@ export const useDevices = (selectedGreenhouseId?: string) => {
     fetchDevices();
   }, [fetchDevices]);
 
-  // Handler para crear
   const handleCreate = async (payload: CreateDevicePayload) => {
     try {
       setIsSubmitting(true);
@@ -56,7 +63,6 @@ export const useDevices = (selectedGreenhouseId?: string) => {
     }
   };
 
-  // Handler para actualizar
   const handleUpdate = async (id: string, payload: UpdateDevicePayload) => {
     try {
       setIsSubmitting(true);
@@ -67,10 +73,8 @@ export const useDevices = (selectedGreenhouseId?: string) => {
     }
   };
 
-  // Handler para activar/desactivar afectando solo a la fila modificada
   const handleToggle = async (id: string) => {
     const updatedDevice = await toggleDeviceApi(id);
-
     setDevices((prevDevices) =>
       prevDevices.map((device) =>
         device.id_device === id
@@ -88,6 +92,7 @@ export const useDevices = (selectedGreenhouseId?: string) => {
     limit,
     loading,
     isSubmitting,
+    error,
     createDevice: handleCreate,
     updateDevice: handleUpdate,
     toggleDeviceStatus: handleToggle,

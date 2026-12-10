@@ -1,4 +1,9 @@
-// Elemento devuelto en la lista del DataGrid / Tabla de Sensores
+export interface SensorTypeOption {
+  id_sensor_type: number;
+  name: string;
+  unit: string;
+}
+
 export interface SensorListItem {
   id_sensor: string;
   id_device: string;
@@ -10,22 +15,19 @@ export interface SensorListItem {
   is_active: boolean;
 }
 
-// Payload para Crear un Nuevo Sensor
+export interface PaginatedSensorResponse {
+  items: SensorListItem[];
+  total: number;
+}
+
 export interface CreateSensorPayload {
   id_device: string;
   id_sensor_type: number;
   code: string;
-  location?: string;
+  location?: string | null;
 }
 
-// Payload para Actualizar / Modificar Sensor Existente
 export interface UpdateSensorPayload {
-  location?: string;
+  location?: string | null;
   is_active?: boolean;
-}
-
-// Respuesta Paginada del Endpoint
-export interface PaginatedSensorResponse {
-  items: SensorListItem[];
-  total: number;
 }

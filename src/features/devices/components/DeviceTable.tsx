@@ -46,7 +46,7 @@ export const DeviceTable = ({
   return (
     <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-150">
+        <table className="w-full text-left border-collapse min-w-[600px]">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50/80">
               <th className="px-6 py-3.5 text-xs font-semibold tracking-wide text-gray-500 uppercase">
@@ -100,20 +100,18 @@ export const DeviceTable = ({
 
                   <td className="px-6 py-4">
                     <div className="flex flex-col gap-2 items-center">
-                      {/* Botón Sensores */}
                       <button
                         type="button"
                         onClick={() =>
                           navigate(
-                            `/sensors?deviceId=${device.id_device}&deviceCode=${device.code}`,
+                            `/sensors?deviceId=${device.id_device}&deviceCode=${encodeURIComponent(device.code)}`,
                           )
                         }
-                        className="w-25 px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-200/55 hover:bg-amber-200 rounded-2xl cursor-pointer disabled:opacity-50 flex justify-center items-center border border-amber-200 transition-transform duration-300 hover:scale-105"
+                        className="w-28 px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-200/55 hover:bg-amber-200 rounded-2xl cursor-pointer disabled:opacity-50 flex justify-center items-center border border-amber-200 transition-transform duration-300 hover:scale-105"
                       >
                         Sensores
                       </button>
 
-                      {/* Botón Editar */}
                       <button
                         type="button"
                         disabled={isEditing || isToggling}
@@ -125,7 +123,7 @@ export const DeviceTable = ({
                             setLoadingEditId(null);
                           }
                         }}
-                        className="w-25 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-2xl cursor-pointer disabled:opacity-50 flex justify-center items-center border border-blue-200 transition-transform duration-300 hover:scale-105"
+                        className="w-28 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-2xl cursor-pointer disabled:opacity-50 flex justify-center items-center border border-blue-200 transition-transform duration-300 hover:scale-105"
                       >
                         {isEditing ? (
                           <span className="w-3.5 h-3.5 border-2 border-blue-700 border-t-transparent rounded-full animate-spin" />
@@ -134,7 +132,6 @@ export const DeviceTable = ({
                         )}
                       </button>
 
-                      {/* Botón Activar / Desactivar */}
                       <button
                         type="button"
                         disabled={isToggling || isEditing}
@@ -146,7 +143,7 @@ export const DeviceTable = ({
                             setLoadingToggleId(null);
                           }
                         }}
-                        className={`w-25 px-3 py-1.5 text-xs font-medium rounded-2xl cursor-pointer disabled:opacity-50 flex justify-center items-center border transition-transform duration-300 hover:scale-105 ${
+                        className={`w-28 px-3 py-1.5 text-xs font-medium rounded-2xl cursor-pointer disabled:opacity-50 flex justify-center items-center border transition-transform duration-300 hover:scale-105 ${
                           device.is_active
                             ? 'text-red-700 bg-red-100 hover:bg-red-200 border-red-200'
                             : 'text-lime-800 bg-lime-200/60 hover:bg-lime-200 border-lime-300'

@@ -1,61 +1,64 @@
-// Catálogo de Tipos de Sensores (sensor_type)
 export interface SensorType {
   id_sensor_type: number;
   name: string;
   unit: string;
 }
 
-// Estructura del Sensor relacional (sensor)
-export interface Sensor {
+export interface DeviceSensor {
   id_sensor?: string;
   id_device?: string;
   id_sensor_type: number;
   code: string;
-  location?: string;
+  location?: string | null;
+  is_active?: boolean;
   sensor_type?: SensorType;
 }
 
-// Elemento para la Lista / Tabla DataGrid
+export interface DeviceSensorDraft {
+  id_sensor_type: number;
+  code: string;
+  location: string;
+}
+
 export interface DeviceListItem {
   id_device: string;
   id_greenhouse: string;
-  id_pile?: string;
+  id_pile?: string | null;
   code: string;
-  description?: string;
-  assigned_pile_code?: string;
+  description?: string | null;
+  assigned_pile_code?: string | null;
   sensors_count: number;
-  is_active: boolean; // 👈 Estado relacional reflejado en la tabla
+  is_active: boolean;
   registered_at: string;
 }
 
-// Detalle Completo del Dispositivo
 export interface DeviceDetail extends DeviceListItem {
-  sensors: Sensor[];
+  sensors: DeviceSensor[];
 }
 
-// Payload para Crear Dispositivo con Sensores Anidados
 export interface CreateDevicePayload {
   id_greenhouse: string;
+  id_pile?: string | null;
   code: string;
   description?: string;
   sensors?: {
     id_sensor_type: number;
     code: string;
-    location?: string;
+    location?: string | null;
   }[];
 }
 
-// Payload para Actualizar Dispositivo
 export interface UpdateDevicePayload {
+  id_pile?: string | null;
   description?: string;
+  is_active?: boolean;
   sensors?: {
     id_sensor_type: number;
     code: string;
-    location?: string;
+    location?: string | null;
   }[];
 }
 
-// Respuesta Paginada de la API
 export interface PaginatedDeviceResponse {
   items: DeviceListItem[];
   total: number;
