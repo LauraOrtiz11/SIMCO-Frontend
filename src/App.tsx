@@ -6,6 +6,7 @@ import PilesPage from '@/features/piles/pages/PilesPage';
 import { DevicesPage } from '@/features/devices/pages/DevicesPage';
 import { SensorsPage } from '@/features/sensors/pages/SensorsPage';
 import { LoginForm } from './features/auth/components/LoginForm';
+import { MonitoringPage } from './features/monitoring/pages/MonitoringPage';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
       <Route path="/piles" element={<PilesPage />} />
       <Route path="/devices" element={<DevicesPage />} />
       <Route path="/sensors" element={<SensorsPage />} />
+      <Route path="/monitoring" element={<MonitoringPage />} />
     </Routes>
   );
 }

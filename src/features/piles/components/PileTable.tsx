@@ -1,3 +1,4 @@
+// features/piles/components/PileTable.tsx
 import { useState } from 'react';
 import type { PileListItem } from '../types/pile.types';
 
@@ -75,7 +76,6 @@ export const PileTable = ({
                   key={pile.id_pile}
                   className="transition-colors hover:bg-gray-50/70"
                 >
-                  {/* CÓDIGO CON CÍRCULO VERDE DE PILA */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-lime-600 flex items-center justify-center text-white font-semibold shrink-0 shadow-xs">
@@ -92,14 +92,12 @@ export const PileTable = ({
                     </div>
                   </td>
 
-                  {/* ESTADO */}
                   <td className="px-6 py-4">
                     <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-green-50 text-green-700 border border-green-200/60">
                       {pile.status || 'Activa'}
                     </span>
                   </td>
 
-                  {/* NODO IOT */}
                   <td className="px-6 py-4">
                     {pile.assigned_device_code ? (
                       <span className="text-xs font-mono bg-blue-50 text-blue-700 px-2 py-1 rounded-md border border-blue-200">
@@ -112,11 +110,11 @@ export const PileTable = ({
                     )}
                   </td>
 
-                  {/* FECHA INICIO */}
                   <td className="px-6 py-4 text-xs text-gray-500">
                     {new Date(pile.process_start_date).toLocaleDateString(
                       'es-CO',
                       {
+                        timeZone: 'America/Bogota',
                         year: 'numeric',
                         month: 'short',
                         day: 'numeric',
@@ -124,10 +122,8 @@ export const PileTable = ({
                     )}
                   </td>
 
-                  {/* ACCIONES HOMOLOGADAS EN COLUMNA VERTICAL */}
                   <td className="px-6 py-4">
                     <div className="flex flex-col gap-2 items-center">
-                      {/* Telemetría */}
                       <button
                         type="button"
                         onClick={() => onViewTelemetry(pile)}
@@ -136,7 +132,6 @@ export const PileTable = ({
                         Telemetría
                       </button>
 
-                      {/* Nodo IoT  */}
                       <button
                         type="button"
                         onClick={() => onAssignDevice(pile)}
@@ -145,7 +140,6 @@ export const PileTable = ({
                         Asignar Dispositivo
                       </button>
 
-                      {/* Editar  */}
                       <button
                         type="button"
                         disabled={isEditingThis}

@@ -1,10 +1,10 @@
 import { api } from '@/lib/axios';
 import type {
-  PileListItem,
   PileDetail,
   CreatePilePayload,
   UpdatePilePayload,
   PaginatedPileResponse,
+  TelemetryReading,
 } from '../types/pile.types';
 
 export const getPiles = async (
@@ -55,21 +55,14 @@ export const assignDeviceToPile = async (
   return data;
 };
 
-export interface TelemetryPoint {
-  timestamp: string;
-  readings: {
-    internal_temperature?: number;
-    ambient_temperature?: number;
-    humidity?: number;
-    ph?: number;
-  };
-}
+export type TelemetryPoint = TelemetryReading;
+
 export const getPileTelemetrySeries = async (
-  pileCode: string,
+  pileId: string,
   limit = 50,
-): Promise<TelemetryPoint[]> => {
-  const { data } = await api.get<TelemetryPoint[]>(
-    `/piles/${pileCode}/telemetry`,
+): Promise<TelemetryReading[]> => {
+  const { data } = await api.get<TelemetryReading[]>(
+    `/piles/${pileId}/telemetry`,
     {
       params: { limit },
     },

@@ -38,3 +38,30 @@ export interface PaginatedPileResponse {
   items: PileListItem[];
   total: number;
 }
+
+export interface TelemetryReadingsMap {
+  internal_humidity_1?: number;
+  internal_humidity_2?: number;
+  ambient_temperature_1?: number;
+  ambient_humidity_1?: number;
+  ambient_temperature_2?: number;
+  ambient_humidity_2?: number;
+  internal_temperature_1?: number;
+  internal_temperature_2?: number;
+  internal_temperature?: number;
+  ambient_temperature?: number;
+  internal_humidity?: number;
+  ambient_humidity?: number;
+  humidity?: number;
+  ph?: number;
+  [key: string]: number | undefined;
+}
+
+export interface TelemetryReading {
+  timestamp: string;
+  metadata?: {
+    device_id?: string;
+    pile_id?: string;
+  };
+  readings: TelemetryReadingsMap;
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePiles } from '../hooks/usePiles';
+import { usePiles, extractApiErrorMessage } from '../hooks/usePiles';
 import { PileTable } from '../components/PileTable';
 import { PileFormModal } from '../components/PileFormModal';
 import { AssignDeviceModal } from '../components/AssignDeviceModal';
@@ -10,6 +10,7 @@ import { getPileById } from '../api/pile.api';
 
 export const PilesPage = () => {
   const [selectedGreenhouseId, setSelectedGreenhouseId] = useState<string>('');
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const {
     piles,
@@ -19,6 +20,7 @@ export const PilesPage = () => {
     limit,
     loading,
     isSubmitting,
+    error: listError,
     createPile,
     updatePile,
     assignDevice,
@@ -35,17 +37,25 @@ export const PilesPage = () => {
   const totalPages = Math.ceil(total / limit);
 
   const handleOpenCreate = () => {
+    setActionError(null);
     setSelectedPileForEdit(null);
     setIsFormModalOpen(true);
   };
 
   const handleOpenEdit = async (pile: PileListItem) => {
     try {
+      setActionError(null);
       const detail = await getPileById(pile.id_pile);
       setSelectedPileForEdit(detail);
       setIsFormModalOpen(true);
-    } catch (error) {
-      console.error('Error al obtener detalle de la pila:', error);
+    } catch (err) {
+      console.error('Error al obtener detalle de la pila:', err);
+      setActionError(
+        extractApiErrorMessage(
+          err,
+          'No se pudo cargar la información detallada de la pila para editar.',
+        ),
+      );
     }
   };
 
@@ -55,29 +65,28 @@ export const PilesPage = () => {
     } else {
       await createPile(formData);
     }
-    setIsFormModalOpen(false);
     setSelectedPileForEdit(null);
   };
 
   return (
     <div className="p-6 space-y-6">
-      {/* Encabezado  con Descripción */}
       <div className="text-center pb-3 border-b border-gray-200">
         <h1 className="text-2xl font-bold text-gray-800 tracking-wide">
           PILAS DE COMPOSTAJE
         </h1>
         <p className="mt-1 text-sm text-gray-500 max-w-lg mx-auto">
-          Administrar pilas de compostaje en tiempo real y asignar dispostivos
+          Administrar pilas de compostaje en tiempo real y asignar dispositivos
           ESP32.
         </p>
       </div>
-      {/* Filtros y Botón "+ Nueva Pila"  */}
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="flex-1 w-full">
           <PileHeaderFilters
             selectedGreenhouseId={selectedGreenhouseId}
             onSelectGreenhouse={(ghId) => {
               setSelectedGreenhouseId(ghId);
+              setActionError(null);
               setPage(1);
             }}
           />
@@ -96,7 +105,15 @@ export const PilesPage = () => {
         )}
       </div>
 
-      {/* 3. Tabla  */}
+      {(actionError || listError) && (
+        <div
+          role="alert"
+          className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-3 rounded-xl"
+        >
+          {actionError || listError}
+        </div>
+      )}
+
       {!selectedGreenhouseId ? (
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center bg-white rounded-2xl border border-gray-100 shadow-xs">
           <div className="flex items-center justify-center w-14 h-14 mb-4 rounded-2xl bg-lime-50">
@@ -132,7 +149,6 @@ export const PilesPage = () => {
             onEdit={handleOpenEdit}
           />
 
-          {/* Barra de Paginación */}
           <div className="flex items-center justify-between px-4 py-3 sm:px-6 mt-4 rounded-xl bg-white border border-gray-100 shadow-xs">
             <div className="flex flex-1 justify-between sm:hidden">
               <button
@@ -185,7 +201,6 @@ export const PilesPage = () => {
         </>
       )}
 
-      {/* Modales */}
       <TelemetryModal
         isOpen={Boolean(selectedPileForCharts)}
         pile={selectedPileForCharts}
@@ -193,18 +208,19 @@ export const PilesPage = () => {
       />
 
       {selectedGreenhouseId && (
-        <PileFormModal
-          isOpen={isFormModalOpen}
-          selectedGreenhouseId={selectedGreenhouseId}
-          pile={selectedPileForEdit}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setIsFormModalOpen(false);
-            setSelectedPileForEdit(null);
-          }}
-          onSubmit={handleSubmitForm}
-        />
-      )}
+  <PileFormModal
+    isOpen={isFormModalOpen}
+    selectedGreenhouseId={selectedGreenhouseId}
+    existingPiles={piles}
+    pile={selectedPileForEdit}
+    isSubmitting={isSubmitting}
+    onClose={() => {
+      setIsFormModalOpen(false);
+      setSelectedPileForEdit(null);
+    }}
+    onSubmit={handleSubmitForm}
+  />
+)}  
 
       <AssignDeviceModal
         isOpen={Boolean(selectedPileForDevice)}

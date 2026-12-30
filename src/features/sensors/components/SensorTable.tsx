@@ -44,7 +44,7 @@ export const SensorTable = ({
   return (
     <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[600px]">
+        <table className="w-full text-left border-collapse min-w-150">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50/80">
               <th className="px-6 py-3.5 text-xs font-semibold tracking-wide text-gray-500 uppercase">
